@@ -1,0 +1,13 @@
+# Build output
+bin/
+obj/
+publish/
+
+# IDEs
+.vs/
+.idea/
+*.user
+*.suo
+
+# Test results
+TestResults/

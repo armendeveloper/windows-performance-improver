@@ -1,0 +1,98 @@
+<UserControl x:Class="PCOptimizer.App.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PCOptimizer.App.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:MainViewModel}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <TextBlock Text="System overview" Style="{StaticResource H1}" />
+            <TextBlock Text="{Binding Dashboard.OsName}" Style="{StaticResource Subtle}" Margin="0,0,0,16" />
+
+            <UniformGrid Columns="3">
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="CPU" Style="{StaticResource Subtle}" />
+                        <TextBlock Style="{StaticResource Metric}" Text="{Binding Dashboard.CpuPercent, StringFormat={}{0:0}%}" />
+                        <ProgressBar Margin="0,8,0,0" Value="{Binding Dashboard.CpuPercent, Mode=OneWay}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Memory" Style="{StaticResource Subtle}" />
+                        <TextBlock Style="{StaticResource Metric}" Text="{Binding Dashboard.MemoryPercent, StringFormat={}{0:0}%}" />
+                        <ProgressBar Margin="0,8,0,4" Value="{Binding Dashboard.MemoryPercent, Mode=OneWay}" />
+                        <TextBlock Text="{Binding Dashboard.MemoryText}" Style="{StaticResource Subtle}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Uptime" Style="{StaticResource Subtle}" />
+                        <TextBlock Style="{StaticResource Metric}" Text="{Binding Dashboard.UptimeText}" />
+                        <TextBlock Text="A restart clears memory leaks and finishes pending updates." Style="{StaticResource Subtle}" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <TextBlock Text="Disks" Style="{StaticResource H2}" Margin="0,8,0,8" />
+            <ItemsControl ItemsSource="{Binding Dashboard.Drives}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="3" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock FontWeight="SemiBold">
+                                    <Run Text="{Binding Label, Mode=OneWay}" /> <Run Text="(" /><Run Text="{Binding Name, Mode=OneWay}" /><Run Text=")" />
+                                </TextBlock>
+                                <ProgressBar Margin="0,8,0,4" Value="{Binding UsedPercent, Mode=OneWay}" />
+                                <TextBlock Text="{Binding Text}" Style="{StaticResource Subtle}" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Text="Scan results" Style="{StaticResource H2}" Margin="0,8,0,8" />
+            <Border Style="{StaticResource Card}" Visibility="{Binding HasScanned, Converter={StaticResource BoolToVis}}">
+                <UniformGrid Columns="3">
+                    <StackPanel>
+                        <TextBlock Text="Cache cleanup" Style="{StaticResource Subtle}" />
+                        <TextBlock Text="{Binding CacheSummary}" FontSize="18" FontWeight="SemiBold" Margin="0,4,0,8" />
+                        <Button Content="Review cleanup" HorizontalAlignment="Left" Command="{Binding NavigateCommand}" CommandParameter="1" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="Startup apps" Style="{StaticResource Subtle}" />
+                        <TextBlock Text="{Binding StartupSummary}" FontSize="18" FontWeight="SemiBold" Margin="0,4,0,8" />
+                        <Button Content="Review startup" HorizontalAlignment="Left" Command="{Binding NavigateCommand}" CommandParameter="2" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="Registry" Style="{StaticResource Subtle}" />
+                        <TextBlock Text="{Binding RegistrySummary}" FontSize="18" FontWeight="SemiBold" Margin="0,4,0,8" />
+                        <Button Content="Review registry" HorizontalAlignment="Left" Command="{Binding NavigateCommand}" CommandParameter="3" />
+                    </StackPanel>
+                </UniformGrid>
+            </Border>
+            <Border>
+                <Border.Style>
+                    <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasScanned}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel>
+                    <TextBlock Text="No scan yet" FontWeight="SemiBold" />
+                    <TextBlock Style="{StaticResource Subtle}" Margin="0,4,0,0"
+                               Text="Click “Scan PC” to measure caches, find broken registry entries and list startup apps. Scanning never changes anything." />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

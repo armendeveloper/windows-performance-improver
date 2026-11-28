@@ -1,0 +1,77 @@
+<UserControl x:Class="PCOptimizer.App.Views.RegistryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PCOptimizer.App.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:RegistryViewModel}">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,12,12">
+            <TextBlock Text="Safe registry cleanup" Style="{StaticResource H1}" />
+            <TextBlock Style="{StaticResource Subtle}"
+                       Text="Only entries whose target is definitely gone are listed: orphaned uninstall entries, startup entries pointing to missing programs, and recent-items lists. Drivers, COM/ActiveX and file associations are never touched. Every fix is preceded by a .reg backup and a System Restore point." />
+        </StackPanel>
+
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource Card}" Margin="0,12,12,4" Padding="14,10">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Rescan" Command="{Binding RescanCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" />
+                    <Button Style="{StaticResource PrimaryButton}" Content="Back up &amp; fix selected" Command="{Binding ApplyCommand}" Margin="0" />
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding SelectionSummary}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding LastReport}" Style="{StaticResource Subtle}"
+                               Visibility="{Binding LastReport, Converter={StaticResource NullToCollapsed}}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+            <Button Content="Select all" Command="{Binding SelectAllCommand}" />
+            <Button Content="Select none" Command="{Binding SelectNoneCommand}" />
+            <ProgressBar Width="120" IsIndeterminate="True" Margin="8,0" VerticalAlignment="Center"
+                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+        </StackPanel>
+
+        <Grid Margin="0,0,12,0">
+            <DataGrid ItemsSource="{Binding Items}">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Width="44">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Type" Binding="{Binding Category}" Width="170" />
+                    <DataGridTextColumn Header="Name" Binding="{Binding Title}" Width="170" />
+                    <DataGridTemplateColumn Header="Key path" Width="2*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Detail}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Detail}" FontFamily="Cascadia Mono, Consolas" FontSize="12" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="Value" Width="1.5*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding ValueText}" TextTrimming="CharacterEllipsis" ToolTip="{Binding ValueText}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="Reason" Width="2*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Note}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Note}" Foreground="{DynamicResource SubtleBrush}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Risk" Binding="{Binding Risk}" Width="85" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource Subtle}"
+                       Text="Run “Scan PC” or “Rescan” to look for broken registry entries."
+                       Visibility="{Binding HasScanned, Converter={StaticResource TrueToCollapsed}}" />
+        </Grid>
+    </DockPanel>
+</UserControl>

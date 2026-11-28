@@ -1,0 +1,71 @@
+<UserControl x:Class="PCOptimizer.App.Views.HistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PCOptimizer.App.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:HistoryViewModel}">
+    <Grid Margin="0,0,12,4">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="2*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                <Button Content="Refresh" Command="{Binding RefreshCommand}" />
+                <Button Style="{StaticResource PrimaryButton}" Content="Restore registry backup…" Command="{Binding RestoreBackupCommand}" Margin="0" />
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="History" Style="{StaticResource H1}" />
+                <TextBlock Text="{Binding TotalFreedText}" Style="{StaticResource Subtle}" />
+                <TextBlock Text="{Binding LastReport}" Style="{StaticResource Subtle}"
+                           Visibility="{Binding LastReport, Converter={StaticResource NullToCollapsed}}" />
+            </StackPanel>
+        </DockPanel>
+
+        <DataGrid Grid.Row="1" ItemsSource="{Binding Entries}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="When" Binding="{Binding When}" Width="140" />
+                <DataGridTextColumn Header="Action" Binding="{Binding Category}" Width="130" />
+                <DataGridTextColumn Header="Freed" Binding="{Binding Freed}" Width="80" />
+                <DataGridTextColumn Header="Changed" Binding="{Binding Changed}" Width="75" />
+                <DataGridTextColumn Header="Skipped" Binding="{Binding Skipped}" Width="70" />
+                <DataGridTemplateColumn Header="Details" Width="2*">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Summary}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Summary}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="Backup" Width="1.5*">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Backup}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Backup}" Foreground="{DynamicResource SubtleBrush}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel Grid.Row="2" Margin="0,16,0,8">
+            <TextBlock Text="Registry backups" Style="{StaticResource H2}" Margin="0" />
+            <TextBlock Style="{StaticResource Subtle}">
+                <Run Text="Saved in" />
+                <Run Text="{Binding BackupRoot, Mode=OneWay}" />
+                <Run Text="— choose a .reg file with “Restore registry backup…” to undo a change." />
+            </TextBlock>
+        </StackPanel>
+
+        <DataGrid Grid.Row="3" ItemsSource="{Binding Backups}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Backup" Binding="{Binding Name}" Width="170" />
+                <DataGridTextColumn Header="Files" Binding="{Binding FileCount}" Width="60" />
+                <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*" />
+                <DataGridTextColumn Header="Folder" Binding="{Binding Folder}" Width="2*" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>
